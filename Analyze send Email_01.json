@@ -1,0 +1,765 @@
+{
+  "name": "Analyze send Email",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1j5cg1wMbDo7yHsLV130R-x4qi5XMkjla",
+          "mode": "list",
+          "cachedResultName": "03. Analyze",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1j5cg1wMbDo7yHsLV130R-x4qi5XMkjla"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -160
+      ],
+      "id": "2c9442e0-fa3b-459a-8467-7405261513c8",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bxU1s6wdj9qrtrKt",
+          "name": "Google Drive_PostFacebook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": ".xlsx",
+              "operator": {
+                "type": "string",
+                "operation": "endsWith",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b2c3d4e5-f6g7-8901-bcde-f12345678901",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": ".xls",
+              "operator": {
+                "type": "string",
+                "operation": "endsWith",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "d8d0dd23-b86b-4bda-a0f7-a1fb136eebf7",
+      "name": "Check if Excel file",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10646eae-ae46-4327-a4dc-9987c2d76173",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f4536df5-d0b1-4392-bf17-b8137fb31a44",
+              "name": "file_type",
+              "value": "={{ $json.mimeType }}",
+              "type": "string"
+            },
+            {
+              "id": "77d782de-169d-4a46-8a8e-a3831c04d90f",
+              "name": "file_title",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "9bde4d7f-e4f3-4ebd-9338-dce1350f9eab",
+              "name": "file_url",
+              "value": "={{ $json.webViewLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "aec87016-be59-401f-b34c-1086112d12fb",
+      "name": "Set File ID_!",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "title": "tong-hop-thang",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1056,
+        -160
+      ],
+      "id": "d219fec8-6e64-4a58-a560-7b181e7ccf52",
+      "name": "Create sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uDxWOap6tecKnarG",
+          "name": "Google Sheets account 250"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $json.spreadsheetId }}:batchUpdate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"requests\": [\n    {\n      \"updateCells\": {\n        \"range\": {\n          \"sheetId\": {{ $json.sheetId }},\n          \"startRowIndex\": 0,\n          \"endColumnIndex\": 6\n        },\n        \"rows\": [\n          {\n            \"values\": [\n              { \"userEnteredValue\": { \"stringValue\": \"Mã sản phẩm\" } },\n              { \"userEnteredValue\": { \"stringValue\": \"Tên sản phẩm\" } },\n              { \"userEnteredValue\": { \"stringValue\": \"Tổng số lượng\" } },\n              { \"userEnteredValue\": { \"stringValue\": \"Tổng doanh thu\" } },\n              { \"userEnteredValue\": { \"stringValue\": \"Chỉ tiêu doanh thu\" } },\n              { \"userEnteredValue\": { \"stringValue\": \"Tỉ lệ đạt kế hoạch\" } }\n            ]\n          }\n        ],\n        \"fields\": \"userEnteredValue\"\n      }\n    },\n    {\n      \"updateCells\": {\n        \"range\": {\n          \"sheetId\": {{ $json.sheetId }},\n          \"startRowIndex\": 1,\n          \"startColumnIndex\": 0,\n          \"endColumnIndex\": 6\n        },\n        \"rows\": [\n          {\n            \"values\": [\n              { \"userEnteredValue\": { \"formulaValue\": \"={'Các loại hàng hóa'!A2:A}\" } },\n              { \"userEnteredValue\": { \"formulaValue\": \"={'Các loại hàng hóa'!B2:B}\" } },\n              {\n                \"userEnteredValue\": {\n                  \"formulaValue\": \"=BYROW(A2:A; LAMBDA(khach; IF(khach=\\\"\\\"; ; SUM(FILTER('Đơn hàng'!D$2:D$50000; 'Đơn hàng'!C$2:C$50000=khach; DATEVALUE('Đơn hàng'!B$2:B$50000)>=DATE(2025;1;1); DATEVALUE('Đơn hàng'!B$2:B$50000)<=DATE(2025;1;31))))))\"\n                }\n              },\n              {\n                \"userEnteredValue\": {\n                  \"formulaValue\": \"=BYROW(A2:A; LAMBDA(khach; IF(khach=\\\"\\\"; ; SUM(FILTER('Đơn hàng'!F$2:F$50000; 'Đơn hàng'!C$2:C$50000=khach; DATEVALUE('Đơn hàng'!B$2:B$50000)>=DATE(2025;1;1); DATEVALUE('Đơn hàng'!B$2:B$50000)<=DATE(2025;1;31))))))\"\n                }\n              },\n              { \"userEnteredValue\": { \"formulaValue\": \"={'Chỉ tiêu bán hàng tháng'!D2:D}\" } },\n              {\n                \"userEnteredValue\": {\n                  \"formulaValue\": \"=ARRAYFORMULA(IF((D2:D=\\\"\\\")+(E2:E=\\\"\\\")+(E2:E=0); \\\"\\\"; ROUND(D2:D/E2:E*100; 2) & \\\"%\\\"))\"\n                }\n              }\n            ]\n          }\n        ],\n        \"fields\": \"userEnteredValue\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "e004c723-3564-401a-a869-3620c827473e",
+      "name": "Convert to Google Sheet1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1280,
+        -160
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bxU1s6wdj9qrtrKt",
+          "name": "Google Drive_PostFacebook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Copy file').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1bAGsjCd2hL3iu6JMW5fbU5QG7oK000EV",
+          "mode": "list",
+          "cachedResultName": "00. Video_Removed",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1bAGsjCd2hL3iu6JMW5fbU5QG7oK000EV"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1504,
+        -160
+      ],
+      "id": "e16a4c9d-7c05-4f4a-acd5-5df270803fe7",
+      "name": "Move file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bxU1s6wdj9qrtrKt",
+          "name": "Google Drive_PostFacebook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        -160
+      ],
+      "id": "5241d12f-ea5b-4cd7-8596-7ad3e8467eb0",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Bạn là 1 AI Thong minh từ các thông tin này hãy viết giúp tôi các báo cáo kinh doanh hàng tháng đi nè. Bao Gồm 2 mục 1. Tổng Kết Kết quả , 2 là đề Xuất tháng tiếpt theo nè"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2176,
+        -160
+      ],
+      "id": "64bd4a1d-7c9a-4768-9bb1-47d75f2dbfa7",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2256,
+        64
+      ],
+      "id": "039f9c00-2c8d-4584-afa2-094734b1fd06",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "BpciZCOgdpJ79QO1",
+          "name": "OpenAi account 23062025"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Lấy dữ liệu bảng từ Aggregate\nconst tableData = $('Aggregate').first().json.data || [];\n\n// 2. Lấy dữ liệu từ Information Extractor (bắt buộc phải có 3 trường này)\nconst output = $input.first().json.output || {};\n\n// Các trường chính xác bạn đang extract\nconst summaryText   = output.total || \"Chưa có phần tổng kết.\";\nconst proposalText  = $input.first().json.output['Đề Xuất tháng tiếp theo'] || \"Chưa có đề xuất cho tháng sau.\";\n\n// Hàm format số tiền đẹp\nconst formatNumber = num => {\n  if (!num) return \"0\";\n  return num.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\");\n};\n\n// === TẠO HTML ===\nlet html = `\n<!DOCTYPE html>\n<html lang=\"vi\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Báo cáo Kinh doanh Tháng</title>\n  <style>\n    body {font-family: Arial, Helvetica, sans-serif;background:#f4f6f9;padding:20px;color:#333;line-height:1.7;}\n    h1 {text-align:center;color:#2c3e50;margin-top:0;}\n    .subtitle {text-align:center;color:#7f8c8d;margin-bottom:30px;font-size:1.1em;}\n    .highlight-box {background:linear-gradient(135deg,#3498db,#2980b9);color:#fff;padding:20px;border-radius:12px;text-align:center;font-size:1.6em;font-weight:bold;margin:25px 0;box-shadow:0 6px 20px rgba(52,152,219,0.3);}\n    table {width:100%;border-collapse:collapse;margin:30px 0;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.1);border-radius:10px;overflow:hidden;}\n    th {background:#3498db;color:#fff;padding:14px 10px;text-align:center;font-weight:bold;}\n    td {padding:12px 10px;text-align:center;border-bottom:1px solid #eee;}\n    tr:nth-child(even) {background:#f8f9fa;}\n    tr:hover {background:#e8f4f8;}\n    .low {background:#ffeaea;}\n    .medium {background:#fff8e1;}\n    .good {background:#e8f5e9;}\n    .text-right {text-align:right;}\n    .badge {padding:6px 14px;border-radius:30px;font-weight:bold;font-size:0.9em;color:#fff;}\n    .report-section {background:#fff;padding:30px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.1);margin-top:40px;}\n    hr {border:none;height:3px;background:linear-gradient(to right,transparent,#3498db,transparent);margin:50px 0;}\n    .summary-text, .proposal-text {font-size:1.1em;line-height:1.8;white-space:pre-line;}\n  </style>\n</head>\n<body>\n\n  <h1>BÁO CÁO KINH DOANH THÁNG</h1>\n  <p class=\"subtitle\">Cập nhật đến ngày 17/11/2025</p>\n\n\n\n  <!-- Bảng chi tiết -->\n  <table>\n    <thead>\n      <tr>\n        <th>STT</th>\n        <th>Mã SP</th>\n        <th>Tên sản phẩm</th>\n        <th>Tổng số lượng</th>\n        <th>Tổng doanh thu</th>\n        <th>Chỉ tiêu doanh thu</th>\n        <th>Tỉ lệ đạt kế hoạch</th>\n      </tr>\n    </thead>\n    <tbody>\n`;\n\ntableData.forEach(item => {\n  const ratioStr = (item[\"Tỉ lệ đạt kế hoạch\"] || \"0%\").replace(/[^\\d.,]/g, \"\").replace(\",\", \".\");\n  const ratio = parseFloat(ratioStr) || 0;\n  const rowClass = ratio < 50 ? \"low\" : ratio < 90 ? \"medium\" : \"good\";\n  const badgeColor = ratio < 50 ? \"#e74c3c\" : ratio < 90 ? \"#f39c12\" : \"#27ae60\";\n\n  html += `\n      <tr class=\"${rowClass}\">\n        <td>${item.row_number || \"\"}</td>\n        <td>${item[\"Mã sản phẩm\"] || \"\"}</td>\n        <td style=\"text-align:left;\">${item[\"Tên sản phẩm\"] || \"\"}</td>\n        <td class=\"text-right\"><strong>${formatNumber(item[\"Tổng số lượng\"])}</strong></td>\n        <td class=\"text-right\">${formatNumber(item[\"Tổng doanh thu\"])} VND</td>\n        <td class=\"text-right\">${formatNumber(item[\"Chỉ tiêu doanh thu\"])} VND</td>\n        <td><span class=\"badge\" style=\"background:${badgeColor};\">${item[\"Tỉ lệ đạt kế hoạch\"] || \"0%\"}</span></td>\n      </tr>`;\n});\n\nhtml += `\n    </tbody>\n  </table>\n\n  <!-- 1. Tổng kết kết quả tháng -->\n  <div class=\"report-section\">\n    <h2 style=\"color:#e74c3c;margin-top:0;\">1. Tổng kết kết quả tháng</h2>\n    <div class=\"summary-text\">\n      ${summaryText.replace(/-/g, \"• \").replace(/\\*\\*(.*?)\\*\\*/g, \"<strong>$1</strong>\")}\n    </div>\n  </div>\n\n  <hr>\n\n  <!-- 2. Đề xuất tháng tiếp theo -->\n  <div class=\"report-section\">\n    <h2 style=\"color:#27ae60;margin-top:0;\">2. Đề xuất tháng tiếp theo</h2>\n    <div class=\"proposal-text\">\n      ${proposalText.replace(/-/g, \"• \").replace(/\\*\\*(.*?)\\*\\*/g, \"<strong>$1</strong>\")}\n    </div>\n  </div>\n\n</body>\n</html>\n`;\n\n// === TRẢ KẾT QUẢ ===\nreturn [{ json: { html } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        -160
+      ],
+      "id": "c5336c83-385e-46b7-9ad6-3818b272af26",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "html": "{{ $json.html }}"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        3104,
+        -160
+      ],
+      "id": "96ea8aba-9623-4154-b02e-e13fa8398069",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "sendTo": "nhuanlaptrinh@gmail.com",
+        "subject": "={{ $('Convert to Google Sheet').item.json.name }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3328,
+        -160
+      ],
+      "id": "9139480a-92c0-445f-a8d8-b35f1a245aa6",
+      "name": "Send a message",
+      "webhookId": "b4f2d478-0385-4313-98e0-9c117d321d48",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dhUJQ7kHDlpSn3uB",
+          "name": "Gmail account 11"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "1-FGvPXnMSmCbWAdVWPaGg1mHpY4xgt3j",
+        "title": "={{ $('Convert to Google Sheet').item.json.name }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3552,
+        -160
+      ],
+      "id": "88a95c8f-385b-4531-a9ae-ccf4520f45d4",
+      "name": "Create a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "uOMb4h3ovKUz67IW",
+          "name": "Google Docs account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Information Extractor').item.json.output.total }}"
+            },
+            {
+              "action": "insert",
+              "text": "={{ $('Information Extractor').item.json.output['Đề Xuất tháng tiếp theo'] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        -160
+      ],
+      "id": "4381e3a0-8b48-4d2b-8b5c-7d0c04b9d51a",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "uOMb4h3ovKUz67IW",
+          "name": "Google Docs account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Create sheet').item.json.sheetId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1728,
+        -160
+      ],
+      "id": "bc91cdc4-0765-4aa8-9f37-03628272d51c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uDxWOap6tecKnarG",
+          "name": "Google Sheets account 250"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Basic LLM Chain').item.json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "total",
+              "description": "Đây là Tổng Kết Kết quả."
+            },
+            {
+              "name": "Đề Xuất tháng tiếp theo",
+              "description": "Đây là Đề Xuất tháng tiếp theo. không được đưa các thông tin không liên quan như gợi ý. Chỉ có các thông tin liên quan thôi nè"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2528,
+        -160
+      ],
+      "id": "e8642085-cb21-4a12-9afe-c1b4cdcef9aa",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2608,
+        64
+      ],
+      "id": "73649af0-8e85-42be-b291-76239ebe943a",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "BpciZCOgdpJ79QO1",
+          "name": "OpenAi account 23062025"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Set File ID_!').item.json.file_id }}/copy",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $('Set File ID_!').item.json.file_title }}"
+            },
+            {
+              "name": "mimeType",
+              "value": "application/vnd.google-apps.spreadsheet"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "41fcafcb-9299-48d2-a24d-09e53adffead",
+      "name": "Convert to Google Sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        384,
+        -160
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bxU1s6wdj9qrtrKt",
+          "name": "Google Drive_PostFacebook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Set File ID_!').item.json.file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        608,
+        -160
+      ],
+      "id": "3ff43d8c-0618-4ee6-bcdb-268f39549a9e",
+      "name": "Delete a file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bxU1s6wdj9qrtrKt",
+          "name": "Google Drive_PostFacebook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Convert to Google Sheet').item.json.id }}",
+          "mode": "id"
+        },
+        "name": "={{ $('Convert to Google Sheet').item.json.name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        832,
+        -160
+      ],
+      "id": "e0313dc1-94c6-4664-aabb-9cfaee563df3",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "bxU1s6wdj9qrtrKt",
+          "name": "Google Drive_PostFacebook"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check if Excel file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Excel file": {
+      "main": [
+        [
+          {
+            "node": "Set File ID_!",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set File ID_!": {
+      "main": [
+        [
+          {
+            "node": "Convert to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create sheet": {
+      "main": [
+        [
+          {
+            "node": "Convert to Google Sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Google Sheet1": {
+      "main": [
+        [
+          {
+            "node": "Move file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Delete a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a file": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Create sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f596c6b0-cf6e-4bfb-a8dc-fa838c731760",
+  "meta": {
+    "instanceId": "94a383c02457267bcc44878635a0fa02b7d3206c5479bfc8890faa812e2bbd97"
+  },
+  "id": "eH9HY5lz6RZwDIv9",
+  "tags": []
+}
